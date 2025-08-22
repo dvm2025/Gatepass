@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Gate Pass Generator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f9;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    .form-container, .pass-container {
+      max-width: 650px;
+      margin: 20px auto;
+      padding: 20px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    label {
+      font-weight: bold;
+      display: block;
+      margin-top: 10px;
+    }
+    input, textarea, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background: #007BFF;
+      color: white;
+      border: none;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    .out-pass {
+      border: 2px solid #333;
+      padding: 20px;
+      margin-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .out-pass-details {
+      flex: 2;
+      text-align: left;
+      padding-right: 20px;
+    }
+    .out-pass-photo {
+      flex: 1;
+      text-align: center;
+    }
+    .out-pass-photo img {
+      width: 140px;
+      height: 160px;
+      object-fit: cover;
+      border: 2px solid #333;
+      border-radius: 5px;
+    }
+    .btn-group {
+      text-align: center;
+      margin-top: 15px;
+    }
+    .print-btn {
+      background: green;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Student Out / Gate Pass Generator</h1>
+
+  <div class="form-container">
+    <label>Student Name:</label>
+    <input type="text" id="name" required>
+
+    <label>Roll Number:</label>
+    <input type="text" id="roll" required>
+
+    <label>Department:</label>
+    <input type="text" id="dept" required>
+
+    <label>Date:</label>
+    <input type="date" id="date" required>
+
+    <label>Reason:</label>
+    <textarea id="reason" rows="3"></textarea>
+
+    <label>Upload Photograph:</label>
+    <input type="file" id="photo" accept="image/*">
+
+    <button onclick="generatePass()">Generate Gate Pass</button>
+  </div>
+
+  <div class="pass-container" id="passContainer" style="display:none;">
+    <div class="out-pass" id="outPass">
+      <div class="out-pass-details">
+        <h2 style="text-align:center;">STUDENT GATE PASS</h2>
+        <p><b>Name:</b> <span id="pName"></span></p>
+        <p><b>Roll Number:</b> <span id="pRoll"></span></p>
+        <p><b>Department:</b> <span id="pDept"></span></p>
+        <p><b>Date:</b> <span id="pDate"></span></p>
+        <p><b>Reason:</b> <span id="pReason"></span></p>
+        <p><b>Issued At:</b> <span id="pTime"></span></p>
+      </div>
+      <div class="out-pass-photo">
+        <img id="pPhoto" src="" alt="Student Photo">
+      </div>
+    </div>
+    <div class="btn-group">
+      <button class="print-btn" onclick="printPDF()">Print / Save as PDF</button>
+    </div>
+  </div>
+
+  <script>
+    function generatePass() {
+      const name = document.getElementById('name').value;
+      const roll = document.getElementById('roll').value;
+      const dept = document.getElementById('dept').value;
+      const date = document.getElementById('date').value;
+      const reason = document.getElementById('reason').value;
+      const photoInput = document.getElementById('photo');
+      const now = new Date().toLocaleTimeString();
+
+      if (!name || !roll || !dept || !date) {
+        alert("Please fill all required fields!");
+        return;
+      }
+
+      document.getElementById('pName').innerText = name;
+      document.getElementById('pRoll').innerText = roll;
+      document.getElementById('pDept').innerText = dept;
+      document.getElementById('pDate').innerText = date;
+      document.getElementById('pReason').innerText = reason || "N/A";
+      document.getElementById('pTime').innerText = now;
+
+      // handle photo upload
+      if (photoInput.files && photoInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          document.getElementById('pPhoto').src = e.target.result;
+        }
+        reader.readAsDataURL(photoInput.files[0]);
+      } else {
+        document.getElementById('pPhoto').src = "";
+      }
+
+      document.getElementById('passContainer').style.display = "block";
+    }
+
+    function printPDF() {
+      const passContent = document.getElementById("outPass").outerHTML;
+      const win = window.open('', '', 'width=800,height=600');
+      win.document.write('<html><head><title>Gate Pass</title></head><body>');
+      win.document.write(passContent);
+      win.document.write('</body></html>');
+      win.document.close();
+      win.print();
+    }
+  </script>
+
+</body>
+</html>
